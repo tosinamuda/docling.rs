@@ -108,7 +108,7 @@ curl -s -H 'X-Api-Key: dev-key' \
 |--------------|------------------|-----------------------------------------------------------------|
 | Chunking     | `Chunker`        | **window** (Markdown sliding window, size 300 + 5% overlap, streaming; default), docling's `hierarchical` / `hybrid` (`RAG_CHUNKER`) |
 | Embeddings   | `Embedder`       | **Ollama** (default, bge-m3, 1024-d), Gemini, local ONNX, hash |
-| Vector store | `VectorStore`    | **SQLite + sqlite-vec** (default), PostgreSQL + pgvector, in-memory |
+| Vector store | `VectorStore`    | **SQLite + sqlite-vec** (default), PostgreSQL + pgvector, MariaDB (native `VECTOR`), in-memory |
 | Retrieval    | `Retriever`      | vector, BM25, **Hybrid** (RRF), Multi-Query fusion, HyDE       |
 | LLM          | `ChatModel`      | OpenRouter (default model `deepseek/deepseek-chat`)                          |
 | Sources      | `DocumentSource` | **folder** (default), FTP, SFTP                                 |
@@ -284,7 +284,7 @@ let hits = pipeline.query(RetrievalMode::Hybrid, "how does chunking work?", 5).a
 
 ## Cargo features
 
-`default = ["sqlite", "ollama"]`. Optional: `postgres`, `onnx-embed`,
+`default = ["sqlite", "ollama"]`. Optional: `postgres`, `mariadb`, `onnx-embed`,
 `remote-sources` (FTP/SFTP), `rabbitmq`, `redis`, `gemini`, `openrouter`,
 and the GPU execution providers `cuda` / `tensorrt` / `directml` / `coreml`.
 
@@ -311,10 +311,14 @@ The default feature set is fully self-contained and offline-testable
 deterministic hashing embedder. The SQLite backend statically compiles the
 [sqlite-vec](https://github.com/asg017/sqlite-vec) extension: embeddings live in
 a `vec0` virtual table (cosine metric) and `vector_search` is a KNN `MATCH`
-query, not a full-table scan. The other backends are real client
-implementations that require the corresponding service (Postgres, an AMQP broker,
-Redis, an FTP/SSH server, an Ollama/Gemini endpoint, or local ONNX model files) to
-exercise end-to-end.
+query, not a full-table scan. The MariaDB backend (`mariadb` feature, server
+11.7+) uses the server's own `VECTOR(N)` column type and a `VECTOR INDEX
+(embedding) DISTANCE=cosine` instead — no extension to install, but the
+distance function must match at index-creation time or MariaDB silently
+falls back to a full table scan. The other backends are real client
+implementations that require the corresponding service (Postgres, MariaDB, an
+AMQP broker, Redis, an FTP/SSH server, an Ollama/Gemini endpoint, or local ONNX
+model files) to exercise end-to-end.
 
 ## OCR language (`RAG_OCR_LANG`)
 

@@ -15,6 +15,9 @@ pub enum DbBackend {
     Sqlite,
     /// PostgreSQL (+ pgvector). Requires the `postgres` cargo feature.
     Postgres,
+    /// MariaDB (native `VECTOR`/`VECTOR INDEX`, 11.7+). Requires the `mariadb`
+    /// cargo feature.
+    MariaDb,
     /// Pure in-memory store — never persisted; used by tests and quick evals.
     Memory,
 }
@@ -338,6 +341,7 @@ fn parse_db_backend(s: &str) -> Result<DbBackend> {
     match s.to_ascii_lowercase().as_str() {
         "sqlite" => Ok(DbBackend::Sqlite),
         "postgres" | "postgresql" | "pg" => Ok(DbBackend::Postgres),
+        "mariadb" | "maria" => Ok(DbBackend::MariaDb),
         "memory" | "mem" | "inmemory" => Ok(DbBackend::Memory),
         other => Err(RagError::config(format!(
             "unknown RAG_DB_BACKEND '{other}'"
@@ -437,6 +441,7 @@ mod tests {
     #[test]
     fn backend_parsers() {
         assert_eq!(parse_db_backend("Postgres").unwrap(), DbBackend::Postgres);
+        assert_eq!(parse_db_backend("MariaDB").unwrap(), DbBackend::MariaDb);
         assert_eq!(parse_embed_provider("HASH").unwrap(), EmbedProvider::Hash);
         assert_eq!(parse_queue_kind("amqp").unwrap(), QueueKind::RabbitMq);
         assert!(parse_source_kind("carrier-pigeon").is_err());

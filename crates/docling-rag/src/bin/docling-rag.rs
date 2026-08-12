@@ -484,6 +484,7 @@ fn backend_name(b: DbBackend) -> &'static str {
     match b {
         DbBackend::Sqlite => "sqlite",
         DbBackend::Postgres => "postgres",
+        DbBackend::MariaDb => "mariadb",
         DbBackend::Memory => "memory",
     }
 }

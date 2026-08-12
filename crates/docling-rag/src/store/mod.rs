@@ -7,6 +7,8 @@
 
 pub mod memory;
 
+#[cfg(feature = "mariadb")]
+pub mod mariadb;
 #[cfg(feature = "postgres")]
 pub mod postgres;
 #[cfg(feature = "sqlite")]
@@ -98,6 +100,19 @@ pub async fn from_config(cfg: &RagConfig) -> Result<Arc<dyn VectorStore>> {
                 return Err(crate::RagError::FeatureDisabled(
                     "postgres".into(),
                     "postgres".into(),
+                ));
+            }
+        }
+        DbBackend::MariaDb => {
+            #[cfg(feature = "mariadb")]
+            {
+                Arc::new(mariadb::MariaDbStore::connect(&cfg.database_url, cfg.embed_dim).await?)
+            }
+            #[cfg(not(feature = "mariadb"))]
+            {
+                return Err(crate::RagError::FeatureDisabled(
+                    "mariadb".into(),
+                    "mariadb".into(),
                 ));
             }
         }

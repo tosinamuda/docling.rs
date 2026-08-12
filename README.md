@@ -124,7 +124,7 @@ into Markdown, chunks them (streaming sliding window, or docling's
 hierarchical/hybrid chunkers via `RAG_CHUNKER`), embeds the chunks, and
 stores them in a vector database for semantic search. Every external dependency is
 a swappable trait — embedders (**Ollama**/Gemini/local-ONNX), vector stores
-(**SQLite+sqlite-vec**/PostgreSQL+pgvector), LLM (**OpenRouter**, `deepseek/deepseek-chat` by default),
+(**SQLite+sqlite-vec**/PostgreSQL+pgvector/MariaDB), LLM (**OpenRouter**, `deepseek/deepseek-chat` by default),
 document sources (**folder**/FTP/SFTP), and message queues
 (**in-process**/RabbitMQ/Redis). It ships Hybrid, Multi-Query fusion and HyDE
 retrieval plus an evaluation harness to compare configurations and an

@@ -20,6 +20,7 @@ path = "src/bin/docling-rag.rs"
 default = ["sqlite", "ollama"]
 sqlite = ["sqlx/sqlite", "dep:sqlite-vec", "dep:libsqlite3-sys"]
 postgres = ["sqlx/postgres"]
+mariadb = ["sqlx/mysql"]
 # HTTP-only backends ride on reqwest (no native deps) and always compile; the
 # feature flags below just gate the small amount of provider-specific code.
 ollama = []
