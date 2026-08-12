@@ -58,12 +58,16 @@ fn row_to_chunk(row: &sqlx::mysql::MySqlRow) -> Result<Chunk> {
 #[async_trait]
 impl VectorStore for MariaDbStore {
     async fn migrate(&self) -> Result<()> {
+        // sha256 hex is 64 chars, but the ingest pipeline briefly stores a
+        // "pending:<hash>" sentinel (72 chars) before the real hash lands
+        // (see docling-rag's Pipeline::ingest_one) — size for that, not just
+        // the final value.
         sqlx::query(
             "CREATE TABLE IF NOT EXISTS documents (
                 id VARCHAR(36) PRIMARY KEY,
                 source_uri TEXT NOT NULL,
                 title TEXT NOT NULL,
-                hash VARCHAR(64) NOT NULL,
+                hash VARCHAR(80) NOT NULL,
                 metadata LONGTEXT NOT NULL,
                 created_at VARCHAR(32) NOT NULL
             ) ENGINE=InnoDB",
